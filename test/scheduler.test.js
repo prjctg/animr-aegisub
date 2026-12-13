@@ -93,13 +93,13 @@ describe('compileAndSchedule', () => {
     expect(callArgs[1].delay).toBe(1000);  // 10000 - 9000
   });
 
-  it('clamps delay to 0 when spec starts slightly before now', () => {
+  it('uses a negative delay when spec starts slightly before now (animation seeks into its timeline)', () => {
     const stage = makeMockStage();
     const G = makeG(10200);  // now = 10200, spec starts at 10000
     compileAndSchedule('line3', [makeSpec(10000, 1000)], G, stage, {});
     const el = stage._children[0];
     const callArgs = el.animate.mock.calls[0];
-    expect(callArgs[1].delay).toBe(0);
+    expect(callArgs[1].delay).toBe(-200);  // 10000 - 10200; see c932542 "allow negative delay"
   });
 
   it('skips specs that have already fully elapsed (delay < -duration)', () => {
